@@ -44,7 +44,7 @@ class EmbNet(nn.Module):
             w2 = torch.sigmoid(w0)
             x = x0 + self.act_fn(self.v_bns[i](x1 + self.agg_fn(w2 * x2[edge_index[1]], edge_index[0])))
             w = w0 + self.act_fn(self.e_bns[i](w1 + x3[edge_index[0]] + x4[edge_index[1]]))
-        return w
+        return x, w
 
 
 # general class for MLP
@@ -97,7 +97,7 @@ class Net(nn.Module):
 
     def forward(self, pyg, return_logZ=False):
         x, edge_index, edge_attr = pyg.x, pyg.edge_index, pyg.edge_attr
-        emb = self.emb_net(x, edge_index, edge_attr)
+        _, emb = self.emb_net(x, edge_index, edge_attr)
         heu = self.par_net_heu(emb)
 
         if return_logZ:

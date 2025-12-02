@@ -73,7 +73,7 @@ def train_instance(
             logZ, logZ_ls = logZs
         else:
             logZ = logZs[0]
-        heu_mat = heu_vec.reshape(n_nodes + 1, n_nodes + 1) + EPS
+        # heu_mat = heu_vec.reshape(n_nodes + 1, n_nodes + 1) + EPS
         # heu_mat = (heu_vec / (heu_vec.min() + EPS) + EPS).reshape(n_nodes + 1, n_nodes + 1)
 
         aco = ACO(demands, n_ants=n_ants, heuristic=heu_mat, device=DEVICE)
@@ -305,7 +305,7 @@ def train(
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("nodes", metavar='N', type=int, help="Problem scale")
+    parser.add_argument("--nodes", type=int, default=120, help="Problem scale")
     parser.add_argument("-l", "--lr", metavar='η', type=float, default=3e-4, help="Learning rate")
     parser.add_argument("-d", "--device", type=str,
                         default=("cuda:0" if torch.cuda.is_available() else "cpu"), 
@@ -341,10 +341,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.beta_min is None:
-        beta_min_map = {120: 500, 250: 500, 500: 500}
+        beta_min_map = {120: 1000, 250: 500, 500: 500}
         args.beta_min = beta_min_map[args.nodes]
     if args.beta_max is None:
-        beta_max_map = {120: 5000, 250: 5000, 500: 5000}
+        beta_max_map = {120: 2000, 250: 5000, 500: 5000}
         args.beta_max = beta_max_map[args.nodes]
 
     DEVICE = args.device if torch.cuda.is_available() else "cpu"

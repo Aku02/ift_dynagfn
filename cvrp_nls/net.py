@@ -119,3 +119,43 @@ class Net(nn.Module):
         matrix = torch.zeros(size=(n_nodes, n_nodes), device=device)
         matrix[pyg.edge_index[0], pyg.edge_index[1]] = vector
         return matrix
+
+
+# Dyna-style components
+class EmbNetDyna(EmbNet):
+    def forward(self, x, edge_index, edge_attr):
+        x = x
+        w = edge_attr
+        x = self.v_lin0(x)
+        x = self.act_fn(x)
+        w = self.e_lin0(w)
+        w = self.act_fn(w)
+        for i in range(self.depth):
+            x0 = x
+            x1 = self.v_lins1[i](x0)
+            x2 = self.v_lins2[i](x0)
+            x3 = self.v_lins3[i](x0)
+            x4 = self.v_lins4[i](x0)
+            w0 = w
+            w1 = self.e_lins0[i](w0)
+            w2 = torch.sigmoid(w0)
+            x = x0 + self.act_fn(self.v_bns[i](x1 + self.agg_fn(w2 * x2[edge_index[1]], edge_index[0])))
+            w = w0 + self.act_fn(self.e_bns[i](w1 + x3[edge_index[0]] + x4[edge_index[1]]))
+        return x, w
+
+class NetDyna(Net):
+    def __init__(self, gfn=False, Z_out_dim=1):
+        super().__init__(gfn, Z_out_dim)
+        self.emb_net = EmbNetDyna() # Override with Dyna version
+        
+    def forward(self, pyg, return_logZ=False):
+        x, edge_index, edge_attr = pyg.x, pyg.edge_index, pyg.edge_attr
+        x_emb, emb = self.emb_net(x, edge_index, edge_attr) # Returns x, w
+        heu = self.par_net_heu(emb)
+
+        if return_logZ:
+            assert self.gfn and self.Z_net is not None
+            logZ = self.Z_net(emb).mean(0)
+            return heu, logZ, x_emb # Return node embeddings too
+
+        return heu, x_emb

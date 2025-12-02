@@ -22,7 +22,7 @@ def infer_instance(model, instance, n_ants, t_aco_diff):
         pyg_data = gen_pyg_data(demands, DEVICE)
         n = demands.size(0)
         heu_vec = model(pyg_data)
-        heu_mat = heu_vec.reshape(n, n) + EPS
+        heu_mat = model.reshape(pyg_data, heu_vec) + EPS
         # heu_mat = (heu_vec / (heu_vec.min() + EPS) + EPS).reshape(n + 1, n + 1)
     else:
         heu_mat = None
@@ -57,12 +57,12 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("nodes", type=int, help="Problem scale")
+    parser.add_argument("--nodes", type=int, default=120, help="Problem scale")
     parser.add_argument("-p", "--path", type=str, default=None, help="Path to checkpoint file")
     parser.add_argument("-i", "--n_iter", type=int, default=10, help="Number of iterations of ACO to run")
     parser.add_argument("-n", "--n_ants", type=int, default=100, help="Number of ants")
     parser.add_argument("-d", "--device", type=str,
-                        default=("cuda:0" if torch.cuda.is_available() else "cpu"), 
+                        default="cuda:0", 
                         help="The device to train NNs")
     parser.add_argument("-s", "--size", type=int, default=None, help="Number of instances to test")
     ### GFACS
@@ -72,7 +72,7 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    DEVICE = args.device if torch.cuda.is_available() else 'cpu'
+    DEVICE = args.device
 
     # seed everything
     torch.manual_seed(args.seed)
@@ -107,7 +107,7 @@ if __name__ == "__main__":
         f.write(f"problem scale: {args.nodes}\n")
         f.write(f"checkpoint: {args.path}\n")
         f.write(f"number of instances: {len(test_list)}\n")
-        f.write(f"device: {'cpu' if DEVICE == 'cpu' else DEVICE+'+cpu'}\n")
+        f.write(f"device: {DEVICE}\n")
         f.write(f"n_ants: {args.n_ants}\n")
         f.write(f"seed: {args.seed}\n")
         f.write(f"total duration: {duration}\n")
