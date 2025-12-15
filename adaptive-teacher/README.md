@@ -30,7 +30,7 @@ pip install -r requirements.txt
 
 # Citation
 
-If you use this code in your work, please cite our paper:
+If you use this code in your work, please cite the paper:
 
 ```bibtex
 @article{kim2025adaptive, 

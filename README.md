@@ -89,16 +89,11 @@ Navigate to the `adaptive-teacher/discovery/` directory:
 cd adaptive-teacher/discovery/
 ```
 
-Run experiments:
+Run DynaGFN experiments:
 
 ```bash
-python runexpwb.py --setting qm9str --model teacher
-
-# With PRT
-python runexpwb.py --setting qm9str --model teacher --offline_select prt
-
-# With PER
-python runexpwb.py --setting qm9str --model teacher --per True
+# DynaGFN with Model A
+python rundynawb.py --setting qm9str --world_model_type A
 ```
 
 For additional setup instructions and more details, see [`adaptive-teacher/discovery/README.md`](adaptive-teacher/discovery/README.md).
