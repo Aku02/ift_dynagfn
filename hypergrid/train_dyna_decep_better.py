@@ -4,7 +4,7 @@ Improved Dyna-style GFlowNet training on Deceptive HyperGrid with modular world 
 
 Combines best features from train_dyna_decep.py and train_dyna_plus.py:
 - Reward call budget tracking (from train_dyna_plus)
-- Modular world model choices A/B/C/D (from train_dyna_plus)
+- Modular world model choices A/B/C (from train_dyna_plus)
 - Better evaluation and logging structure (from train_dyna_decep)
 - Proper iteration-based evaluation intervals
 - All visualization and logging features
@@ -398,8 +398,8 @@ if __name__ == "__main__":
 
     # World Model
     parser.add_argument(
-        "--world_model", type=str, default="A", choices=["A", "B", "C", "D"],
-        help="World model type: A=Terminal Reward, B=Partial-State Reward, C=Q-Value, D=Flow"
+        "--world_model", type=str, default="A", choices=["A", "B", "C"],
+        help="World model type: A=Terminal Reward, B=Partial-State Reward, C=Q-Value"
     )
     parser.add_argument("--wm_hidden", type=int, default=128, help="Hidden dimension for world model")
     parser.add_argument("--wm_layers", type=int, default=2, help="Number of hidden layers for world model")

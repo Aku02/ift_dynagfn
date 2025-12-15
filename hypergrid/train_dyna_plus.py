@@ -399,8 +399,8 @@ if __name__ == "__main__":
 
     # World Model
     parser.add_argument(
-        "--world_model", type=str, default="A", choices=["A", "B", "C", "D"],
-        help="World model type: A=Terminal Reward, B=Partial-State Reward, C=Q-Value, D=Flow"
+        "--world_model", type=str, default="A", choices=["A", "B", "C"],
+        help="World model type: A=Terminal Reward, B=Partial-State Reward, C=Q-Value"
     )
     parser.add_argument("--wm_hidden", type=int, default=128, help="Hidden dimension for world model")
     parser.add_argument("--wm_layers", type=int, default=2, help="Number of hidden layers for world model")

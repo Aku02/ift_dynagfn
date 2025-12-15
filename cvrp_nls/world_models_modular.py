@@ -5,7 +5,6 @@ This module provides different world model architectures:
 - Model A: Terminal Reward Model (R^(τ_T)) - Current implementation
 - Model B: Partial-State Reward Model (V^(τ_t) = E[R(τ_T)|τ_t])
 - Model C: Q-Value Model (Q^(s_t, a_t) = E[R(τ)|s_t, a_t])
-- Model D: Q-Value Reweighted (Q-based policy reweighting)
 """
 
 import torch
@@ -439,38 +438,16 @@ class ModelC_QValue(BaseWorldModel):
         return torch.clamp(q_values, min=1e-8)
 
 
-class ModelD_QValueReweighted(ModelC_QValue):
-    """
-    Model D: Q-Value Model with Policy Reweighting
-    Same as Model C but with better integration via Q-value-based reward shaping
-    Uses Q-values to reweight the forward policy during planning
-    """
-    
-    def __init__(self, embedding_dim=32, hidden_dim=32, n_nodes_max=500, device="cpu"):
-        super().__init__(embedding_dim, hidden_dim, n_nodes_max, device)
-    
-    def predict_for_planning(self, pyg, paths):
-        """
-        Planning: Use Q-values to reweight policy
-        Returns Q-values that can be used as shaped rewards
-        """
-        # Same as Model C, but the integration is better because:
-        # 1. Q-values capture expected future reward from each state-action
-        # 2. Using Q(s_T, depot) as terminal reward aligns with learned Q-function
-        # 3. TB loss will naturally favor trajectories with higher Q-values
-        return super().predict_for_planning(pyg, paths)
-
-
 # Factory function
 def create_world_model(model_type: str, embedding_dim=32, hidden_dim=32, n_nodes_max=500, device="cpu"):
     """
     Factory function to create world models.
     
     Args:
-        model_type: One of 'A', 'B', 'B_MLP', 'C', 'D'
+        model_type: One of 'A', 'B', 'B_MLP', 'C'
         embedding_dim: Dimension of node embeddings
         hidden_dim: Dimension of LSTM hidden state (or MLP hidden dim for B_MLP)
-        n_nodes_max: Maximum number of nodes (for Model C/D action embedding)
+        n_nodes_max: Maximum number of nodes (for Model C action embedding)
         device: Device to run on
     
     Returns:
@@ -486,8 +463,6 @@ def create_world_model(model_type: str, embedding_dim=32, hidden_dim=32, n_nodes
         return ModelB_PartialStateReward_MLP(embedding_dim, hidden_dim, device)
     elif model_type == 'C':
         return ModelC_QValue(embedding_dim, hidden_dim, n_nodes_max, device)
-    elif model_type == 'D':
-        return ModelD_QValueReweighted(embedding_dim, hidden_dim, n_nodes_max, device)
     else:
-        raise ValueError(f"Unknown model type: {model_type}. Must be one of 'A', 'B', 'B_MLP', 'C', 'D'")
+        raise ValueError(f"Unknown model type: {model_type}. Must be one of 'A', 'B', 'B_MLP', 'C'")
 

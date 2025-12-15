@@ -5,7 +5,6 @@ This module provides different world model architectures:
 - Model A: Terminal Reward Model (R^(s_T))
 - Model B: Partial-State Reward Model (R^(s_t) = E[R(s_T)|s_t])
 - Model C: Q-Value Model (Q^(s,a) = E[R(x)|s,a])
-- Model D: Flow Model (F^(s) ≈ Σ_a F(s→s'))
 """
 
 import torch
@@ -219,62 +218,13 @@ class ModelC_QValue(BaseWorldModel):
         return trajectories
 
 
-class ModelD_Flow(BaseWorldModel):
-    """
-    Model D: Flow Model
-    F^(s) ≈ Σ_a F(s→s'): Predicts flow magnitude of a state
-    Input: s
-    Output: scalar flow magnitude
-    """
-    
-    def __init__(self, input_dim: int, hidden_dim: int = 128, n_layers: int = 2):
-        super().__init__(input_dim, hidden_dim, n_layers)
-    
-    def forward(self, states: torch.Tensor) -> torch.Tensor:
-        """
-        Args:
-            states: [batch, input_dim] - preprocessed states
-        Returns:
-            [batch] - predicted flow magnitudes
-        """
-        return self.net(states).squeeze(-1)
-    
-    def compute_loss(self, trajectories, env, preprocessor):
-        """
-        Train to predict flow values.
-        For TB GFlowNet, we can approximate flow from the TB loss components.
-        We'll use: F(s) ≈ R(s_T) * exp(sum log_pb - sum log_pf - logZ)
-        """
-        # Compute approximate flow from trajectory
-        # This is a simplified approximation
-        term_states = preprocessor(trajectories.terminating_states).float()
-        terminal_rewards = env.reward(trajectories.terminating_states)
-        
-        # Approximate flow as reward (simplified - in practice you'd compute proper flow)
-        # For now, we'll train to predict reward as a proxy for flow
-        pred_flow = self.forward(term_states)
-        loss = nn.functional.mse_loss(pred_flow, terminal_rewards)
-        return loss
-    
-    def predict_for_planning(self, trajectories, env, preprocessor):
-        """
-        Use predicted flow to weight/sample trajectories during planning.
-        For now, we'll use flow predictions as rewards.
-        """
-        with torch.no_grad():
-            term_states = preprocessor(trajectories.terminating_states).float()
-            pred_flow = self.forward(term_states)
-        trajectories.rewards = pred_flow
-        return trajectories
-
-
 # Factory function to create world models
 def create_world_model(model_type: str, **kwargs) -> BaseWorldModel:
     """
     Factory function to create world models.
     
     Args:
-        model_type: One of 'A', 'B', 'C', 'D'
+        model_type: One of 'A', 'B', 'C'
         **kwargs: Model-specific arguments
     
     Returns:
@@ -301,12 +251,6 @@ def create_world_model(model_type: str, **kwargs) -> BaseWorldModel:
             hidden_dim=kwargs.get('hidden_dim', 128),
             n_layers=kwargs.get('n_layers', 2)
         )
-    elif model_type == 'D':
-        return ModelD_Flow(
-            input_dim=kwargs['input_dim'],
-            hidden_dim=kwargs.get('hidden_dim', 128),
-            n_layers=kwargs.get('n_layers', 2)
-        )
     else:
-        raise ValueError(f"Unknown model type: {model_type}. Must be one of 'A', 'B', 'C', 'D'")
+        raise ValueError(f"Unknown model type: {model_type}. Must be one of 'A', 'B', 'C'")
 

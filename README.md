@@ -1,23 +1,108 @@
-# gfacs
-This repository contains the implementation code for our research paper, "[Ant Colony Sampling with GFlowNets for Combinatorial Optimization.](https://arxiv.org/abs/2403.07041)" We have developed our codes based on the [DeepACO codebase](https://github.com/henry-yeh/DeepACO).
+# DynaGFN: Model-Based Planning for Generative Flow Networks
 
-## Dependencies
-- Python 3.11.5
-- PyTorch 2.1.1
-- PyTorch Geometric 2.4.0
+This repository contains the implementation of "DynaGFN: Model-Based Planning for Generative Flow Networks".
 
-For the complete list of dependencies, please refer to the `requirements.txt` file.
+## Installation
+
+This project uses [uv](https://github.com/astral-sh/uv) for dependency management. To install:
+
+1. Install uv (if not already installed):
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+2. Install dependencies:
+```bash
+uv sync
+```
+
+This will install all dependencies specified in `pyproject.toml` and `uv.lock`.
 
 ## Usage
-For the usage of the code, please refer to each folder's `README.md` file.
 
-## Citation
-If you find our work useful in your research, please consider citing our paper:
+### 1. Experiments with the Deceptive Hypergrid
+
+Navigate to the `adaptive-teacher/grid/` directory:
+
+```bash
+cd adaptive-teacher/grid/
 ```
-@article{kim2024ant,
-  title={Ant Colony Sampling with GFlowNets for Combinatorial Optimization},
-  author={Kim, Minsu and Choi, Sanghyeok and Son, Jiwoo and Kim, Hyeonah and Park, Jinkyoo and Bengio, Yoshua},
-  journal={arXiv preprint arXiv:2403.07041},
-  year={2024}
-}
+
+Run experiments with different world models (A, B, C) using the following commands:
+
+```bash
+python trainer_dyna_better.py --seed 42 --agent tb_dyna --world_model A --ndim 2 --horizon 256 --run_name "dyna_wmA_tb" --logger wandb --plot &
+python trainer_dyna_better.py --seed 42 --agent tb_dyna --world_model B --ndim 2 --horizon 256 --run_name "dyna_wmB_tb" --logger wandb --plot &
+python trainer_dyna_better.py --seed 42 --agent tb_dyna --world_model C --ndim 2 --horizon 256 --run_name "dyna_wmC_tb" --logger wandb --plot &
 ```
+
+Additional examples with advanced features:
+
+```bash
+python trainer_dyna_better.py --seed 42 --agent tb_dyna --world_model A --use_gafn --ri_scale 0.3 --run_name "dyna_wmA_gafn_riscale0.3" --ndim 2 --horizon 256 --logger wandb --plot &
+python trainer_dyna_better.py --seed 42 --agent tb_dyna --world_model A --use_teacher --run_name "dyna_wmA_teacher" --ndim 2 --horizon 256 --logger wandb --plot &
+python trainer_dyna_better.py --seed 42 --agent tb_dyna --world_model A --use_buffer --buffer_pri reward --run_name "dyna_wmA_PRT" --ndim 2 --horizon 256 --logger wandb --plot &
+python trainer_dyna_better.py --seed 42 --agent tb_dyna --world_model A --use_teacher --use_buffer --buffer_pri reward --run_name "dyna_wmA_teacher_PRT" --ndim 2 --horizon 256 --logger wandb --plot &
+```
+
+For more details on running experiments, see [`adaptive-teacher/grid/README.md`](adaptive-teacher/grid/README.md).
+
+### 2. Combinatorial Optimization Problems
+
+#### CVRP (Capacitated Vehicle Routing Problem)
+
+Navigate to the `cvrp_nls/` directory:
+
+```bash
+cd cvrp_nls/
+```
+
+Train DynaGFN for CVRP:
+
+```bash
+python train_dyna_modular.py $N
+```
+
+For more details on running and other options, see [`cvrp_nls/README.md`](cvrp_nls/README.md).
+
+#### TSP (Traveling Salesman Problem)
+
+Navigate to the `tsp_nls/` directory:
+
+```bash
+cd tsp_nls/
+```
+
+Train DynaGFN for TSP:
+
+```bash
+python train_dyna.py $N
+```
+
+For more details on running and other options, see [`tsp_nls/README.md`](tsp_nls/README.md).
+
+### 3. Discovery Tasks
+
+Navigate to the `adaptive-teacher/discovery/` directory:
+
+```bash
+cd adaptive-teacher/discovery/
+```
+
+Run experiments:
+
+```bash
+python runexpwb.py --setting qm9str --model teacher
+
+# With PRT
+python runexpwb.py --setting qm9str --model teacher --offline_select prt
+
+# With PER
+python runexpwb.py --setting qm9str --model teacher --per True
+```
+
+For additional setup instructions and more details, see [`adaptive-teacher/discovery/README.md`](adaptive-teacher/discovery/README.md).
+
+## Acknowledgements
+
+We thank the authors of [GFACS](https://github.com/ai4co/gfacs) (Ant Colony Sampling with GFlowNets for Combinatorial Optimization) and [Adaptive Teacher](https://github.com/alstn12088/adaptive-teacher) for their valuable codebases, which this work builds upon. This repository contains code adapted from both projects.
